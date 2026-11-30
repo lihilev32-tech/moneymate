@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="דמו של MoneyMate: עוזר פיננסי אישי. כל הנתונים מומצאים.">
+<title>MoneyMate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+[hidden] { display: none !important; }
+html { color-scheme: light; }
+body { margin: 0; }
+
+/* Layout: app shell. Right sidebar nav (top tabs on phones), main column per screen, floating chat panel at the left edge */
+:root {
+  --bg: #eef1f6;
+  --sheet: #ffffff;
+  --ink: #10223f;
+  --muted: #5b6b85;
+  --line: #d9e0ec;
+  --accent: #0f7d54;
+  --accent-ink: #ffffff;
+  --accent-soft: #e0f3ea;
+  --warn: #b8362c;
+  --warn-soft: #fbe6e3;
+  --soft: #f4f6fa;
+  --hi: #19a7c2;
+  --hi-soft: #def4f8;
+  --hi-ink: #0b5a6b;
+  --hero: #0f2342;
+  --hero-ink: #eef3fb;
+  --hero-muted: #9fb2d1;
+  --hero-card: #1b3560;
+  --font-display: "Frank Ruhl Libre", "David", Georgia, serif;
+  --font-body: "Assistant", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1222; --sheet: #111d36; --ink: #e6edf8; --muted: #98a9c6; --line: #243759;
+    --accent: #3fcf93; --accent-ink: #08140f; --accent-soft: #11382d; --warn: #ff8a7a; --warn-soft: #3b1d1d; --soft: #0d1830;
+    --hi: #4fd1e8; --hi-soft: #0f3340; --hi-ink: #4fd1e8;
+    --hero: #0c1a33; --hero-ink: #eef3fb; --hero-muted: #9fb2d1; --hero-card: #17305a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1222; --sheet: #111d36; --ink: #e6edf8; --muted: #98a9c6; --line: #243759;
+  --accent: #3fcf93; --accent-ink: #08140f; --accent-soft: #11382d; --warn: #ff8a7a; --warn-soft: #3b1d1d; --soft: #0d1830;
+  --hi: #4fd1e8; --hi-soft: #0f3340; --hi-ink: #4fd1e8;
+  --hero: #0c1a33; --hero-ink: #eef3fb; --hero-muted: #9fb2d1; --hero-card: #17305a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.num { direction: ltr; unicode-bidi: isolate; display: inline-block; font-variant-numeric: tabular-nums; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 24px; }
+h3 { font-size: 16.5px; }
+p { margin: 0; }
+
+.app { direction: rtl; max-width: 1120px; margin: 0 auto; display: grid; gap: 14px; }
+.demo-bar { background: var(--hi-soft); border: 1px solid var(--hi); border-radius: 8px; padding: 6px 14px; font-size: 13.5px; display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
+.demo-bar b { color: var(--hi-ink); }
+.coin { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border-radius: 50%; background: var(--hi); color: #04303a; font-family: var(--font-body); font-weight: 800; font-size: .72em; margin-inline-end: 8px; vertical-align: .12em; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+
+/* login */
+.login { max-width: 460px; margin: 6vh auto 0; background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 32px; display: grid; gap: 16px; }
+.login h1 { font-family: var(--font-display); font-weight: 900; font-size: 38px; line-height: 1.05; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.field input, .field select, .field textarea { border: 1px solid var(--line); background: var(--sheet); border-radius: 6px; padding: 9px 12px; width: 100%; }
+.field textarea { resize: vertical; min-height: 64px; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 9px 18px; font-weight: 700; }
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn.warn { background: var(--warn); color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.small { padding: 5px 12px; font-size: 14px; }
+.note { font-size: 13.5px; color: var(--muted); }
+.box-note { background: var(--soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+
+/* shell */
+.shell { display: grid; grid-template-columns: 200px 1fr; gap: 16px; align-items: start; }
+.shell > * { min-width: 0; }
+.side { background: var(--hero); color: var(--hero-ink); border-radius: 12px; padding: 18px 12px; display: grid; gap: 14px; position: sticky; top: 12px; }
+.brand { font-family: var(--font-display); font-weight: 900; font-size: 22px; line-height: 1.1; padding-inline: 8px; }
+.who { font-size: 13px; color: var(--hero-muted); padding-inline: 8px; }
+.nav { display: grid; gap: 2px; }
+.nav button { background: transparent; border: 0; color: var(--hero-ink); text-align: right; padding: 8px 10px; border-radius: 6px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nav button:hover { background: var(--hero-card); }
+.nav button[aria-current="page"] { background: var(--hero-card); font-weight: 700; box-shadow: inset -3px 0 0 var(--hi); }
+.nav .dot { background: var(--warn); color: #fff; border-radius: 999px; font-size: 11px; min-width: 18px; height: 18px; line-height: 18px; text-align: center; padding-inline: 5px; font-weight: 700; }
+.main { display: grid; gap: 16px; }
+.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card.hero { background: var(--hero); color: var(--hero-ink); border: 0; }
+.card.hero .note { color: var(--hero-muted); }
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.card.hero .pill { background: var(--hero-card); color: var(--hero-ink); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid2 > * { min-width: 0; }
+
+.summary { font-family: var(--font-display); font-size: clamp(20px, 3vw, 26px); line-height: 1.4; font-weight: 500; max-width: 46ch; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kpi { background: var(--hero-card); border-radius: 8px; padding: 10px 14px; }
+.kpi > span { display: block; font-size: 13px; color: var(--hero-muted); }
+.kpi b { font-family: var(--font-display); font-size: 26px; }
+.kpi.neg b { color: #ff9d90; }
+
+.bars { display: grid; gap: 8px; }
+.bar { display: grid; grid-template-columns: 9em 1fr 5.5em; gap: 10px; align-items: center; font-size: 14.5px; }
+.track { height: 10px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 3px; }
+.fill.hot { background: var(--warn); }
+.amt { text-align: left; font-weight: 600; }
+
+.sug { border: 1px solid var(--line); border-inline-start: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; display: grid; gap: 4px; }
+.sug.alert { border-inline-start-color: var(--warn); }
+.sug b { font-size: 15.5px; }
+.sug .save { color: var(--accent); font-weight: 700; }
+.list { display: grid; gap: 10px; }
+
+.goal { display: grid; gap: 5px; }
+.goal .hd { display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; }
+.goal .track { height: 8px; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { background: var(--soft); }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: left; }
+td select { padding: 4px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--sheet); }
+tr.unsure td { background: var(--warn-soft); }
+.scroll-y { max-height: 340px; overflow: auto; }
+
+.dropzone { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; background: var(--soft); }
+.files { display: grid; gap: 6px; }
+.file { background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 14.5px; }
+.file .t { color: var(--muted); font-size: 13px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.steps li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 15px; }
+.steps .ic { color: var(--accent); font-weight: 900; }
+.steps li.bad .ic { color: var(--warn); }
+.pii { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pii > div { background: var(--soft); border-radius: 8px; padding: 10px 12px; font-size: 13.5px; min-width: 0; overflow-wrap: anywhere; }
+.pii b { display: block; font-size: 12px; letter-spacing: .04em; color: var(--muted); margin-bottom: 4px; }
+.pii mark { background: var(--warn-soft); color: var(--warn); padding: 0 3px; border-radius: 3px; }
+.pii .gone { color: var(--accent); font-weight: 700; }
+
+.check { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.check:last-child { border-bottom: 0; }
+.st { font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 999px; text-align: center; height: fit-content; }
+.st.ok { background: var(--accent-soft); color: var(--accent); }
+.st.gap { background: var(--warn-soft); color: var(--warn); }
+.st.na { background: var(--soft); color: var(--muted); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; }
+.chip:hover { border-color: var(--accent); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 6px 16px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.alloc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+/* chat */
+.fab { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); background: var(--hi); color: #04222a; border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 800; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 20; }
+.chat { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 54px); width: min(380px, calc(100vw - 32px)); max-height: min(560px, 72vh); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 36px rgba(0,0,0,.28); display: grid; grid-template-rows: auto 1fr auto; z-index: 21; direction: rtl; overflow: hidden; }
+.chat[hidden] { display: none; }
+.chat-hd { background: var(--hero); color: var(--hero-ink); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+.chat-hd button { background: transparent; border: 0; color: var(--hero-ink); font-size: 20px; line-height: 1; }
+.msgs { padding: 12px; display: grid; gap: 8px; overflow-y: auto; align-content: start; }
+.m { padding: 8px 12px; border-radius: 10px; max-width: 92%; font-size: 14.5px; }
+.m.u { background: var(--accent); color: var(--accent-ink); justify-self: start; }
+.m.a { background: var(--soft); justify-self: end; }
+.m.tool { background: transparent; border: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; justify-self: stretch; overflow-wrap: anywhere; }
+.chat-in { border-top: 1px solid var(--line); padding: 8px; display: grid; gap: 6px; }
+.chat-in form { display: flex; gap: 6px; }
+.chat-in input { flex: 1; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--sheet); min-width: 0; }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { position: static; padding: 12px; }
+  .nav { display: flex; overflow-x: auto; gap: 4px; }
+  .nav button { white-space: nowrap; }
+  .grid2, .pii, .alloc { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr; }
+  .bar { grid-template-columns: 7.2em 1fr 4.8em; }
+  .check { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+
+</style>
+</head>
+<body>
+
+
+<div class="app" id="app"></div>
+
+<button class="fab" id="fab" type="button" aria-expanded="false" aria-controls="chat" hidden>צ'אט</button>
+<section class="chat" id="chat" aria-label="צ'אט עם העוזר" hidden>
+  <div class="chat-hd"><b>שאלי אותי על הכסף שלך</b><button type="button" id="chat-close" aria-label="סגירת הצ'אט">×</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="chat-in">
+    <div class="chips" id="chat-chips"></div>
+    <form id="chat-form"><input id="chat-input" type="text" placeholder="לדוגמה: כמה הוצאתי על דלק?" autocomplete="off"><button class="btn small" type="submit">שלחי</button></form>
+  </div>
+</section>
+
+
+<script>
+
+/* ---------- נתוני דמה (מומצאים) ---------- */
+const CAT = ['דיור','סופר','משלוחים ומסעדות','קניות','דלק ותחבורה','חשבונות וביטוחים','מנויים','שונות'];
+const HIST = [
+  { m: 'מאי',   inc: 13600, cats: [4800,2050,1250,1300,1250,1100,500,450] },
+  { m: 'יוני',  inc: 13600, cats: [4800,2000,1300,1150,1200,1050,500,200] },
+  { m: 'יולי',  inc: 13600, cats: [4800,2200,1350,1700,1350,1100,500,900] },
+  { m: 'אוגוסט',inc: 13600, cats: [4800,2100,1300,1400,1300,1100,500,500] },
+  { m: 'ספטמבר',inc: 13600, cats: [4800,2050,1350,1250,1250,1100,500,200] }
+];
+const sum = a => a.reduce((x, y) => x + y, 0);
+HIST.forEach(h => { h.exp = sum(h.cats); h.sav = h.inc - h.exp; });
+const avgCat = c => sum(HIST.map(h => h.cats[CAT.indexOf(c)])) / HIST.length;
+const avgSav = sum(HIST.map(h => h.sav)) / HIST.length;
+const avgExp = sum(HIST.map(h => h.exp)) / HIST.length;
+
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(11);
+function split(total, n) {
+  const w = Array.from({ length: n }, () => 0.6 + R() * 0.9);
+  const s = sum(w); let rest = total;
+  return w.map((x, i) => { if (i === n - 1) return rest; const v = Math.max(10, Math.round(total * x / s)); rest -= v; return v; });
+}
+let nid = 0;
+const TX = [];
+const add = (day, desc, amt, cat, kind = 'exp', extra = {}) => TX.push(Object.assign({ id: ++nid, day, desc, amt, cat, kind, batch: day <= 15 ? 1 : 2 }, extra));
+add(1, 'שכירות דירה', 4800, 'דיור');
+add(10, 'משכורת: מאיה', 8900, 'הכנסה', 'inc');
+add(10, 'משכורת: דן', 4700, 'הכנסה', 'inc');
+add(2, 'חיוב כרטיס אשראי', 6210, 'העברה פנימית', 'int');
+[[3,'חדר כושר',220],[6,'סטרים-פלוס',69],[8,'סרטים-נט',49,true],[12,'מוזיקה+',34],[14,'אחסון ענן',28],[16,'מדיטציה-נט',40,true],[20,'ביטוח מכשיר',60]]
+  .forEach(([d, n, a, u]) => add(d, n, a, 'מנויים', 'exp', { sub: true, unused: !!u }));
+[[5,'ארנונה',380],[9,'ביטוח דירה',200],[18,'חשמל ומים',295],[20,'אינטרנט וסלולר',188],[25,'עמלת פעולות בנק',52,true],[26,'דמי כרטיס אשראי',35,true]]
+  .forEach(([d, n, a, f]) => add(d, n, a, 'חשבונות וביטוחים', 'exp', { fee: !!f }));
+add(24, 'א.ב. אופנה', 239, 'קניות', 'exp', { unsure: true });
+add(22, 'פ.מ. שירותים', 95, 'שונות', 'exp', { unsure: true });
+function gen(cat, total, n, merchants) { split(total, n).forEach((a, i) => add(Math.ceil(R() * 31), merchants[i % merchants.length], a, cat)); }
+gen('סופר', 2100, 14, ['סופר השכונה', 'מכולת הפינה', 'שוק העיר', 'מינימרקט 24']);
+gen('משלוחים ומסעדות', 1900, 23, ['משלוחון', 'קפה הפינה', 'פיצה בית', 'סושי טאון', 'בורגר בר']);
+gen('קניות', 1361, 5, ['חנות הבית', 'ספרים ועוד', 'אלקטרו-פלוס', 'בגדי ילדים', 'חנות צעצועים']);
+gen('דלק ותחבורה', 1300, 6, ['דלק-פלוס', 'חניון העיר', 'רב-קו']);
+gen('שונות', 905, 4, ['מספרה', 'בית מרקחת', 'מתנות', 'תיקונים']);
+TX.sort((a, b) => a.day - b.day || a.id - b.id);
+
+const PAYSLIPS = {
+  maya: { name: 'מאיה', profile: 'ילד אחד, תואר ראשון, יישוב רגיל', checks: [
+    { t: 'מס הכנסה', s: 'ok', d: 'המס שנוכה תואם לחישוב לפי המדרגות והשכר.' },
+    { t: 'ביטוח לאומי ומס בריאות', s: 'ok', d: 'השיעורים תואמים את גובה השכר.' },
+    { t: 'נקודות זיכוי', s: 'gap', d: 'לפי הפרופיל שלך מגיעות 2.75 נקודות, ובתלוש מופיעות 2.25. ההפרש הוא כ-₪120 בחודש (ערך נקודה לדוגמה).', next: 'צעד הבא: ייתכן שחסר עדכון של טופס 101 אצל המעסיק לגבי הילד או התואר. כדאי לבדוק איתם.' },
+    { t: 'פנסיה', s: 'ok', d: 'ההפרשות של העובדת ושל המעסיק לא נמוכות מהמינימום לפי חוק.' },
+    { t: 'קרן השתלמות', s: 'na', d: 'לא מופיעה בתלוש, ולכן לא נבדקה.' }
+  ] },
+  dan: { name: 'דן', profile: 'ילד אחד, בלי תואר, יישוב רגיל', checks: [
+    { t: 'מס הכנסה', s: 'ok', d: 'המס שנוכה תואם לחישוב.' },
+    { t: 'ביטוח לאומי ומס בריאות', s: 'ok', d: 'השיעורים תואמים את גובה השכר.' },
+    { t: 'נקודות זיכוי', s: 'ok', d: 'מספר הנקודות בתלוש תואם לפרופיל.' },
+    { t: 'פנסיה', s: 'ok', d: 'ההפרשות לפחות במינימום לפי חוק.' }
+  ] }
+};
+
+/* ---------- מצב ---------- */
+const initial = () => ({
+  screen: 'login', person: 'maya', stage: 'partial', up: 'idle', log: [], leak: false, pwd: '',
+  profile: { done: false, name: 'מאיה', status: 'נשואה או בזוגיות', kids: 1, extra: null },
+  verified: false, overrides: {}, showAll: false, closed: false,
+  goals: [
+    { id: 1, type: 'cap', name: 'משלוחים ומסעדות', cat: 'משלוחים ומסעדות', amount: 1000 },
+    { id: 2, type: 'save', name: 'יום הולדת 40 לדן', amount: 2400, saved: 900, due: '2026-12' }
+  ],
+  nextGoal: 3, draft: null, clarify: '', goalText: '',
+  alloc: { emergency: 40, goals: 40, long: 20 }, emMonths: 3, emSaved: 28000, cmpA: 'ספטמבר', cmpB: 'אוגוסט'
+});
+let S = initial();
+
+/* ---------- חישובים (הכול בקוד, לא ב-AI) ---------- */
+const fmt = n => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocaleString('en-US');
+const N = n => '<span class="num">' + fmt(n) + '</span>';
+const visible = () => TX.filter(t => isFull() ? true : t.batch === 1);
+const catOf = t => S.overrides[t.id] || t.cat;
+function octCats() { const a = {}; CAT.forEach(c => a[c] = 0); visible().filter(t => t.kind === 'exp').forEach(t => { a[catOf(t)] += t.amt; }); return a; }
+const octInc = () => sum(visible().filter(t => t.kind === 'inc').map(t => t.amt));
+const octExp = () => sum(Object.values(octCats()));
+const octSav = () => octInc() - octExp();
+const isFull = () => S.stage === 'full' && S.verified;
+const monthName = ym => ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'][Number(ym.split('-')[1]) - 1] + ' ' + ym.split('-')[0];
+const monthsLeft = ym => { const [y, m] = ym.split('-').map(Number); return Math.max(1, y * 12 + m - (2026 * 12 + 10)); };
+
+function topDeviation() {
+  const cats = octCats(); let best = null;
+  CAT.forEach(c => { if (c === 'דיור' || c === 'שונות') return; const diff = cats[c] - avgCat(c); if (!best || diff > best.diff) best = { c, diff, pct: Math.round(diff / avgCat(c) * 100), v: cats[c] }; });
+  return best;
+}
+function summaryText() {
+  const sav = octSav(), exp = octExp(), inc = octInc();
+  if (!isFull()) return 'עד ה-15 באוקטובר הוצאת ' + fmt(exp) + ' והכנסת ' + fmt(inc) + '. זה נתוני ביניים: חסרים דף העו"ש המלא ותלוש המשכורת.';
+  const d = topDeviation();
+  const why = d && d.pct > 15 ? ', בעיקר בגלל ' + d.c + ' (' + fmt(d.v) + ', ' + d.pct + '% מעל הממוצע שלך)' : '';
+  if (sav < 0) return 'אוקטובר היה חודש קצת יקר. יצאת ב-' + fmt(-sav) + ' יותר ממה שהכנסת' + why + '.';
+  return 'חודש טוב! חסכת ' + fmt(sav) + ' באוקטובר' + why + '.';
+}
+function suggestions() {
+  const cats = octCats(), out = [];
+  CAT.forEach(c => {
+    if (['דיור', 'שונות', 'מנויים', 'חשבונות וביטוחים'].includes(c)) return;
+    const a = avgCat(c), diff = cats[c] - a;
+    if (diff > a * 0.15) out.push({ k: 'cat', cat: c, save: Math.round(diff), title: c + ': ' + fmt(cats[c]) + ' החודש', body: cats[c] > 0 ? Math.round(diff / a * 100) + '% מעל הממוצע שלך (' + fmt(a) + '). חזרה לממוצע חוסכת כ-' + fmt(diff) + ' בחודש, כ-' + fmt(diff * 12) + ' בשנה.' : '', cap: Math.round(a / 50) * 50 });
+  });
+  const unused = TX.filter(t => t.unused && (isFull() || t.batch === 1));
+  if (unused.length) { const s = sum(unused.map(t => t.amt)); out.push({ k: 'subs', save: s, title: 'מנויים שנראה שלא בשימוש', body: unused.map(t => t.desc + ' (' + fmt(t.amt) + ')').join(' ו') + '. ביטול חוסך ' + fmt(s) + ' בחודש, ' + fmt(s * 12) + ' בשנה.' }); }
+  const fees = TX.filter(t => t.fee && isFull());
+  if (fees.length) { const s = sum(fees.map(t => t.amt)); out.push({ k: 'fees', save: s, title: 'עמלות בנק וכרטיס: ' + fmt(s), body: 'שווה לבדוק מול הבנק אם יש מסלול עמלות שמתאים לך יותר. עד ' + fmt(s) + ' בחודש.' }); }
+  out.sort((a, b) => b.save - a.save);
+  out.push({ k: 'idle', save: 0, title: 'כסף שעומד בעו"ש: ' + fmt(18400) + ' בממוצע', body: 'יתרה גבוהה שלא נוגעים בה. אפשר לשקול להעביר חלק לחיסכון. זה הסבר כללי על אפשרויות חיסכון, בלי המלצה על מוצר מסוים.' });
+  return out;
+}
+
+/* ---------- תצוגה ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NAV = [['home', 'מסך הבית'], ['upload', 'העלאת מסמכים'], ['payslip', 'בדיקת תלוש'], ['goals', 'מטרות'], ['recs', 'המלצות'], ['history', 'היסטוריה']];
+
+function render() {
+  if (S.screen === 'login' || S.screen === 'onboard') { app.innerHTML = S.screen === 'login' ? loginView() : onboardView(); $('#fab').hidden = true; $('#chat').hidden = true; return; }
+  $('#fab').hidden = false;
+  const pending = S.stage === 'full' && !S.verified ? 2 : 0;
+  app.innerHTML =
+    '<div class="demo-bar"><span><b>דמו:</b> כל הנתונים מומצאים. אין שרת, אין AI ואין מסד נתונים: הכול רץ בדפדפן.</span><span class="row" style="gap:10px"><span class="note">אוקטובר 2026</span><button class="btn ghost small" type="button" data-a="restart">התחלה מחדש</button></span></div>' +
+    '<div class="shell"><aside class="side"><div><div class="brand"><span class="coin" aria-hidden="true">₪</span>MoneyMate</div><div class="who">שלום, ' + esc(S.profile.name) + '</div></div><nav class="nav" aria-label="ניווט ראשי">' +
+    NAV.map(([k, l]) => '<button type="button" data-a="nav" data-v="' + k + '"' + (S.screen === k ? ' aria-current="page"' : '') + '>' + l + (k === 'upload' && pending ? '<span class="dot">' + pending + '</span>' : '') + '</button>').join('') +
+    '</nav></aside><main class="main">' + ({ home: homeView, upload: uploadView, verify: verifyView, payslip: payslipView, goals: goalsView, recs: recsView, history: historyView }[S.screen] || homeView)() + '</main></div>';
+  if (S.screen === 'goals') renderAlloc();
+}
+
+function loginView() {
+  return '<div class="login"><div><h1><span class="coin" aria-hidden="true">₪</span>MoneyMate</h1><p class="note" style="margin-top:6px">החברה שמבינה בכסף: תמונה מלאה על הכסף שלך, בדיקת תלוש, ועזרה בהחלטות.</p></div>' +
+    '<div class="box-note"><b>פרטיות:</b> בגרסה המלאה הכול נשאר על המחשב שלך ומוצפן, ופרטים מזהים נמחקים לפני שמשהו נשלח ל-AI. זה דמו: הנתונים מומצאים, ושום דבר לא נשלח לשום מקום.</div>' +
+    '<button class="btn" type="button" data-a="login">בואו נתחיל</button></div>';
+}
+
+function onboardView() {
+  const p = S.profile, opt = (list, v) => list.map(x => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join('');
+  return '<div class="login"><div><span class="pill">היכרות קצרה</span><h1 style="margin-top:8px;font-size:30px">נעים להכיר!</h1><p class="note" style="margin-top:6px">רק שלוש שאלות. שאר הפרטים (תואר, יישוב, שירות) נשאל רק כשתעלי תלוש, כי רק אז הם נחוצים.</p></div>' +
+    '<div class="field"><label for="ob-name">איך לפנות אלייך?</label><input id="ob-name" value="' + esc(p.name) + '"></div>' +
+    '<div class="field"><label for="ob-status">מצב משפחתי</label><select id="ob-status">' + opt(['רווקה', 'נשואה או בזוגיות', 'גרושה', 'אלמנה'], p.status) + '</select></div>' +
+    '<div class="field"><label for="ob-kids">כמה ילדים מתחת לגיל 18?</label><select id="ob-kids">' + opt(['0', '1', '2', '3', '4+'], String(p.kids)) + '</select></div>' +
+    '<div class="box-note">בדמו נוסף גם פרופיל של בן הזוג, דן, כדי להדגים משק בית עם שני תלושים.</div>' +
+    '<button class="btn" type="button" data-a="finishOnboard">יאללה, מתחילים</button></div>';
+}
+function mayaProfile() {
+  const p = S.profile, e = p.extra, k = String(p.kids);
+  const kids = k === '0' ? 'בלי ילדים' : k === '1' ? 'ילד אחד' : k + ' ילדים';
+  return p.status + ', ' + kids + (e ? ', ' + (e.degree === 'אין' ? 'בלי תואר' : 'תואר ' + e.degree + ' (' + e.degYear + ')') + ', יישוב: ' + e.city + (e.service === 'כן' ? ', שירות צבאי או לאומי (שחרור ' + e.serviceYear + ')' : '') : '. שאר הפרטים יושלמו בהעלאת התלוש');
+}
+
+function homeView() {
+  const sav = octSav(), cats = octCats(), mx = Math.max(...Object.values(cats), 1), sug = suggestions().filter(s => s.k !== 'idle').slice(0, 3);
+  const status = S.closed ? ['סגור', ''] : isFull() ? ['חודש מלא', ''] : ['חלקי', 'warn'];
+  const alert = S.stage === 'full' && !S.verified ? '<div class="card" style="border-color:var(--warn)"><div class="row"><span><b>יש 2 עסקאות לאישור</b> לפני שהנתונים החדשים נכנסים לסיכום.</span><button class="btn small" type="button" data-a="nav" data-v="verify">לאימות</button></div></div>' : '';
+  const hero = '<div class="card hero"><div class="row"><span class="note">אוקטובר 2026</span><span class="pill ' + status[1] + '">' + status[0] + '</span></div><p class="summary">' + esc(summaryText()) + '</p>' +
+    '<div class="kpis"><div class="kpi"><span>הכנסות</span><b>' + N(octInc()) + '</b></div><div class="kpi"><span>הוצאות</span><b>' + N(octExp()) + '</b></div><div class="kpi' + (sav < 0 ? ' neg' : '') + '"><span>' + (isFull() ? 'חיסכון' : 'חיסכון עד כה') + '</span><b>' + N(sav) + '</b></div></div></div>';
+  const closedBanner = S.closed ? '<div class="card" style="border-color:var(--accent)"><div class="row"><span><b>אוקטובר סגור</b> ונכנס להיסטוריה ולבדיקת המטרות.</span><button class="btn ghost small" type="button" data-a="reopen">פתיחה מחדש</button></div></div>' : '';
+  const goalsC = '<div class="card"><div class="row"><h3>המטרות שלי</h3><button class="btn ghost small" type="button" data-a="nav" data-v="goals">לכל המטרות</button></div><div class="list">' + S.goals.map(goalRow).join('') + '</div></div>';
+  const sugC = '<div class="card"><div class="row"><h3>הצעות לחודש הזה</h3><button class="btn ghost small" type="button" data-a="nav" data-v="recs">כל ההמלצות</button></div><div class="list">' +
+    (sug.length ? sug.map(s => '<div class="sug alert"><b>' + esc(s.title) + '</b><span>' + esc(s.body) + '</span></div>').join('') : '<p class="note">עדיין אין הצעות. הן יופיעו אחרי שיועלו עוד מסמכים.</p>') + '</div></div>';
+  const barsC = '<div class="card"><h3>הוצאות לפי קטגוריה</h3><div class="bars">' + CAT.map(c => '<div class="bar"><span>' + c + '</span><div class="track"><div class="fill' + (cats[c] > avgCat(c) * 1.15 && !['דיור', 'שונות'].includes(c) ? ' hot' : '') + '" style="width:' + (cats[c] / mx * 100) + '%"></div></div><span class="amt">' + N(cats[c]) + '</span></div>').join('') + '</div><p class="note">באדום: מעל הממוצע האישי ב-15% ויותר.</p></div>';
+  const ps = !isFull() ? 'טרם הועלה תלוש, ולכן אין בדיקת מס.' : 'נמצא פער אחד בתלוש של מאיה (נקודות זיכוי). בתלוש של דן הכול תקין.';
+  const psC = '<div class="card"><div class="row"><h3>בדיקת תלוש</h3><button class="btn ghost small" type="button" data-a="nav" data-v="payslip">לפירוט</button></div><p>' + ps + '</p></div>';
+  const close = S.closed ? '' : '<div class="card"><div class="row"><span>כשכל המסמכים של החודש הגיעו, אפשר לסגור אותו.</span><button class="btn" type="button" data-a="closeMonth">סגור חודש</button></div><div id="close-msg"></div></div>';
+  return alert + closedBanner + hero + '<div class="grid2">' + goalsC + sugC + '</div><div class="grid2">' + barsC + '<div class="card"><h3>חיסכון חודשי</h3>' + savChart() + '</div></div>' + psC + close;
+}
+function goalRow(g) {
+  if (g.type === 'cap') { const v = octCats()[g.cat] || 0, p = Math.min(100, v / g.amount * 100); return '<div class="goal"><div class="hd"><span>תקרה: ' + esc(g.name) + '</span><span>' + N(v) + ' מתוך ' + N(g.amount) + '</span></div><div class="track"><div class="fill' + (v > g.amount ? ' hot' : '') + '" style="width:' + p + '%"></div></div></div>'; }
+  if (g.type === 'save') { const p = Math.min(100, (g.saved || 0) / g.amount * 100), ml = monthsLeft(g.due), need = (g.amount - (g.saved || 0)) / ml; return '<div class="goal"><div class="hd"><span>' + esc(g.name) + '</span><span>' + N(g.saved || 0) + ' מתוך ' + N(g.amount) + '</span></div><div class="track"><div class="fill" style="width:' + p + '%"></div></div><span class="note">עד ' + monthName(g.due) + ': להפריש ' + N(need) + ' בחודש</span></div>'; }
+  if (g.type === 'overdraft') { const ml = monthsLeft(g.due); return '<div class="goal"><div class="hd"><span>יציאה ממינוס</span><span>' + N(g.amount) + '</span></div><span class="note">עד ' + monthName(g.due) + ': להפריש ' + N(g.amount / ml) + ' בחודש</span></div>'; }
+  return '<div class="goal"><div class="hd"><span>' + esc(g.name) + '</span><span class="pill">משימה</span></div></div>';
+}
+function savChart() {
+  const vals = HIST.map(h => ({ m: h.m, v: h.sav })).concat([{ m: 'אוק׳', v: octSav(), cur: true }]);
+  const W = 320, H = 170, base = 100, mx = Math.max(...vals.map(x => Math.abs(x.v)), 1000), sc = 70 / mx, bw = 30;
+  let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="חיסכון חודשי לפי חודש" style="width:100%;height:auto"><line x1="6" x2="' + (W - 6) + '" y1="' + base + '" y2="' + base + '" stroke="var(--muted)" stroke-width="1"/>';
+  vals.forEach((x, i) => {
+    const cx = W - 28 - i * 50, h = Math.abs(x.v) * sc, y = x.v >= 0 ? base - h : base;
+    const col = x.v >= 0 ? 'var(--accent)' : 'var(--warn)';
+    out += '<rect x="' + (cx - bw / 2) + '" y="' + y + '" width="' + bw + '" height="' + Math.max(h, 1) + '" rx="2" fill="' + col + '"' + (x.cur && !isFull() ? ' opacity=".55"' : '') + '/>' +
+      '<text x="' + cx + '" y="' + (x.v >= 0 ? y - 5 : y + h + 13) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Assistant,sans-serif">' + Math.round(x.v).toLocaleString('en-US').replace('-', '−') + '</text>' +
+      '<text x="' + cx + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Assistant,sans-serif">' + x.m.slice(0, 5) + '</text>';
+  });
+  return out + '</svg>' + (isFull() ? '' : '<p class="note">אוקטובר הוא נתוני ביניים עד ה-15.</p>');
+}
+
+function uploadView() {
+  const b1 = TX.filter(t => t.batch === 1).length, b2 = TX.filter(t => t.batch === 2).length;
+  let body = '';
+  const have = '<div class="files"><div class="file"><span>פירוט כרטיס אשראי (עד ה-15)</span><span class="t">נקלט</span></div><div class="file"><span>דף עו"ש (עד ה-15)</span><span class="t">נקלט</span></div></div>';
+  if (S.up === 'idle') {
+    body = '<div class="dropzone"><b>גררי לכאן קבצי PDF</b><span class="note">בדמו, הכפתור מטה מוסיף מסמכי דמה של סוף החודש.</span><div class="row"><button class="btn" type="button" data-a="loadDocs">טעני מסמכי דמה של סוף החודש</button></div></div>' +
+      '<h3>כבר במערכת</h3>' + have;
+  } else if (S.up === 'ready') {
+    body = '<div class="files"><div class="file"><span>פירוט כרטיס אשראי (מעודכן)</span><span class="t">זוהה: אשראי</span></div><div class="file"><span>דף עו"ש (מלא, ה-1 עד ה-31)</span><span class="t">זוהה: עו"ש</span></div><div class="file"><span>תלוש משכורת: מאיה</span><span class="t">זוהה: תלוש, מוגן בסיסמה</span></div><div class="file"><span>תלוש משכורת: דן</span><span class="t">זוהה: תלוש</span></div></div>' +
+      (S.profile.extra ? '' : '<div class="card" style="background:var(--soft)"><h3>שאלות לבדיקת התלוש (פעם אחת)</h3><p class="note">זה התלוש הראשון שלך, אז צריך עוד שלושה פרטים כדי לבדוק נקודות זיכוי.</p><div class="grid2">' +
+        '<div class="field"><label for="ex-degree">תואר אקדמי</label><select id="ex-degree"><option>אין</option><option selected>ראשון</option><option>שני</option></select></div>' +
+        '<div class="field"><label for="ex-degyear">שנת סיום התואר</label><input id="ex-degyear" type="number" value="2024"></div>' +
+        '<div class="field"><label for="ex-city">יישוב מגורים</label><input id="ex-city" value="חיפה"></div>' +
+        '<div class="field"><label for="ex-service">שירות צבאי או לאומי</label><select id="ex-service"><option selected>כן</option><option>לא</option></select></div>' +
+        '<div class="field"><label for="ex-servyear">שנת שחרור</label><input id="ex-servyear" type="number" value="2019"></div></div></div>') +
+      '<div class="field"><label for="pdfpw">סיסמה לתלוש של מאיה (תעודת זהות)</label><input id="pdfpw" type="password" value="' + esc(S.pwd) + '" placeholder="הסיסמה לא נשמרת ולא נשלחת לשום מקום"></div>' +
+      '<label class="note"><input type="checkbox" id="leak"' + (S.leak ? ' checked' : '') + '> הדגמה: דמי פרט מזהה שנשאר בטקסט אחרי הניקוי</label>' +
+      '<div class="row"><button class="btn" type="button" data-a="startAnalysis">התחילי ניתוח</button></div>';
+  } else {
+    const steps = S.log.map(l => '<li class="' + (l.bad ? 'bad' : '') + '"><span class="ic">' + (l.bad ? '✕' : '✓') + '</span><span>' + l.t + '</span></li>').join('');
+    const pii = S.log.length >= 3 ? '<div class="pii"><div><b>לפני ניקוי (במחשב בלבד)</b>שם העובדת: מאיה לוי · ת.ז. <mark>000000018</mark> · חשבון <mark>12-345-678901</mark> · כרטיס <mark>4580 1234 5678 9012</mark> · ברוטו 11,800</div><div><b>מה שנשלח ל-AI</b>שם העובדת: <span class="gone">[נמחק]</span> · ת.ז. <span class="gone">[נמחק]</span> · חשבון <span class="gone">[נמחק]</span> · כרטיס ····9012 · ברוטו 11,800</div></div>' : '';
+    const end = S.up === 'blocked' ? '<div class="card" style="border-color:var(--warn)"><b>השליחה ל-AI נעצרה.</b><span>נשאר פרט מזהה בטקסט. לא נשלח דבר מחוץ למחשב.</span><div class="row"><button class="btn" type="button" data-a="retryClean">נקי ונסי שוב</button></div></div>' :
+      S.up === 'done' ? '<div class="row"><span><b>הניתוח הסתיים.</b> נוספו ' + b2 + ' עסקאות חדשות.</span><button class="btn" type="button" data-a="nav" data-v="verify">לאימות</button></div>' : '<p class="note">מעבד…</p>';
+    body = '<ul class="steps" aria-live="polite">' + steps + '</ul>' + pii + end;
+  }
+  return '<div class="card"><h2>העלאת מסמכים</h2><p class="note">אפשר להעלות מסמכים במהלך החודש, כשהם מגיעים. עסקאות שכבר קיימות לא נספרות פעמיים.</p>' + body + '</div>' + (S.up === 'idle' ? '' : '<p class="note">בפרויקט האמיתי, קובצי ה-PDF המקוריים נמחקים מיד אחרי הניתוח.</p>') + (b1 ? '' : '');
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function runAnalysis() {
+  const b1 = TX.filter(t => t.batch === 1).length, b2 = TX.filter(t => t.batch === 2).length;
+  S.up = 'running'; S.log = []; render();
+  const steps = [
+    'פתיחת הקבצים וחילוץ הטקסט, על המחשב שלך',
+    'זיהוי סוג כל מסמך: אשראי, עו"ש ושני תלושים',
+    'הסרה אוטומטית של פרטים מזהים מהטקסט (שם, ת.ז., מספרי חשבון וכרטיס)'
+  ];
+  for (const t of steps) { await sleep(650); S.log.push({ t }); render(); }
+  await sleep(650);
+  if (S.leak) { S.log.push({ t: 'בדיקה אחרונה: נמצא פרט מזהה שנשאר בטקסט', bad: true }); S.up = 'blocked'; render(); return; }
+  S.log.push({ t: 'בדיקה אחרונה: לא נשאר פרט מזהה בטקסט' }); render();
+  const rest = ['שליחה ל-AI של טקסט מנוקה בלבד (בדמו: תשובה שמורה)', 'אימות הפלט מול הסכימה והתאמה לסכומים בפירוט', 'מיזוג: אוחדו ' + b1 + ' עסקאות שכבר היו קיימות, נוספו ' + b2 + ' חדשות', 'קובצי ה-PDF המקוריים נמחקו מהמחשב'];
+  for (const t of rest) { await sleep(600); S.log.push({ t }); render(); }
+  S.stage = 'full'; S.verified = false; S.up = 'done'; render();
+}
+
+function verifyView() {
+  const uns = TX.filter(t => t.unsure), all = TX.filter(t => t.batch === 2);
+  const opts = c => CAT.map(x => '<option' + (x === c ? ' selected' : '') + '>' + x + '</option>').join('');
+  const rows = uns.map(t => '<tr class="unsure"><td>' + t.day + '.10</td><td>' + esc(t.desc) + '</td><td class="n">' + N(t.amt) + '</td><td><select data-ov="' + t.id + '" aria-label="קטגוריה ל' + esc(t.desc) + '">' + opts(catOf(t)) + '</select></td><td><span class="pill warn">לא בטוח</span></td></tr>').join('');
+  const allRows = S.showAll ? '<div class="tbl scroll-y"><table><thead><tr><th>תאריך</th><th>בית עסק</th><th class="n">סכום</th><th>קטגוריה</th></tr></thead><tbody>' + all.map(t => '<tr><td>' + t.day + '.10</td><td>' + esc(t.desc) + '</td><td class="n">' + (t.kind === 'inc' ? '+' : '') + N(t.amt) + '</td><td>' + (t.kind === 'int' ? 'העברה פנימית (לא נספרת)' : catOf(t)) + '</td></tr>').join('') + '</tbody></table></div>' : '';
+  return '<div class="card"><h2>אימות נתונים</h2><p>נמצאו <b>2 עסקאות</b> שה-AI לא בטוח בהן. ' + (all.length - 2) + ' עסקאות אחרות עברו אוטומטית.</p>' +
+    '<div class="tbl"><table><thead><tr><th>תאריך</th><th>בית עסק</th><th class="n">סכום</th><th>קטגוריה</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="box-note">סה"כ מול הפירוט: <b style="color:var(--accent)">תואם ✓</b>. הסכום של העסקאות שווה לסכום הכולל שמופיע במסמך.</div>' +
+    '<div class="row"><button class="btn ghost small" type="button" data-a="toggleAll">' + (S.showAll ? 'הסתר את כל העסקאות' : 'הצג את כל העסקאות') + '</button><button class="btn" type="button" data-a="confirmVerify">אישור ושמירה</button></div>' + allRows + '</div>';
+}
+
+function payslipView() {
+  const p = PAYSLIPS[S.person];
+  const seg = '<div class="seg" role="group" aria-label="בחירת פרופיל">' + Object.entries(PAYSLIPS).map(([k, v]) => '<button type="button" data-a="person" data-v="' + k + '" aria-pressed="' + (S.person === k) + '">' + (k === 'maya' ? esc(S.profile.name) : v.name) + '</button>').join('') + '</div>';
+  if (!isFull()) return '<div class="card"><div class="row"><h2>בדיקת תלוש</h2>' + seg + '</div><div class="box-note"><b>לא הועלה תלוש.</b> בלי תלוש אין בדיקת מס, ביטוח לאומי ופנסיה. אפשר להעלות אותו במסך העלאת מסמכים.</div><button class="btn" type="button" data-a="nav" data-v="upload">להעלאת מסמכים</button></div>';
+  const lab = { ok: 'תקין', gap: 'פער', na: 'לא נבדק' };
+  return '<div class="card"><div class="row"><h2>בדיקת תלוש: ' + (S.person === 'maya' ? esc(S.profile.name) : p.name) + '</h2>' + seg + '</div><p class="note">פרופיל: ' + esc(S.person === 'maya' ? mayaProfile() : p.profile) + '. הבדיקה מתבצעת לכל אחד בנפרד.</p>' +
+    p.checks.map(c => '<div class="check"><span class="st ' + c.s + '">' + lab[c.s] + '</span><div><b>' + c.t + '</b><p>' + c.d + '</p>' + (c.next ? '<p class="note" style="margin-top:4px">' + c.next + '</p>' : '') + '</div></div>').join('') +
+    '<p class="note">הסכומים לדוגמה. בפרויקט האמיתי הם מחושבים לפי טבלאות המס של 2026. ייתכן שמגיע החזר מס, ויש לבדוק זאת מול המעסיק או רשות המסים.</p></div>';
+}
+
+function goalsView() {
+  const d = S.draft;
+  const draftForm = d ? draftView(d) : '';
+  const clar = S.clarify ? '<div class="box-note" style="border:1px solid var(--warn)"><b>צריך עוד פרט:</b> ' + esc(S.clarify) + '</div>' : '';
+  return '<div class="card"><h2>מטרות</h2><div class="list">' + S.goals.map(goalRow).join('') + '</div></div>' +
+    '<div class="card"><h3>מטרה חדשה</h3><p class="note">כתבי במילים שלך, וה-AI ימלא את הטופס. את תאשרי.</p>' +
+    '<div class="field"><label for="gtext">מה את רוצה להשיג?</label><textarea id="gtext" placeholder="לדוגמה: אני רוצה לטוס ליפן בקיץ, בערך 12,000">' + esc(S.goalText) + '</textarea></div>' +
+    '<div class="chips">' + ['אני רוצה לטוס ליפן בקיץ, בערך 12,000', 'משלוחים עד 1,000 בחודש', 'אני רוצה לצאת מהמינוס, 6,000 עד מרץ', 'אני רוצה לחסוך קצת'].map(t => '<button type="button" class="chip" data-a="chipGoal" data-v="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>' +
+    '<div class="row"><button class="btn" type="button" data-a="parseGoal">מלאי לי את הטופס</button></div>' + clar + draftForm + '</div>' +
+    '<div class="card"><h3>מה לעשות עם העודף</h3><p class="note">העודף החודשי הממוצע שלך בחודשים הסגורים הוא ' + N(avgSav) + '. את מחליטה איך לחלק אותו.</p><div id="alloc"></div></div>';
+}
+function draftView(d) {
+  const ml = d.type === 'cap' ? 1 : monthsLeft(d.due || '2027-01'), need = d.type === 'cap' ? 0 : d.amount / ml;
+  let feas = '';
+  if (d.type !== 'cap') {
+    feas = '<div class="box-note">צריך להפריש <b>' + N(need) + '</b> בחודש, ' + ml + ' חודשים עד ' + monthName(d.due) + '. העודף הממוצע שלך: ' + N(avgSav) + '.</div>';
+    if (need > avgSav) {
+      const ext = Math.ceil(d.amount / avgSav), red = Math.round(avgSav * ml / 100) * 100;
+      feas = '<div class="box-note" style="border:1px solid var(--warn)"><b>המטרה גדולה מהעודף שלך.</b> חסרים ' + N(need - avgSav) + ' בחודש. אפשר לבחור:<div class="row" style="margin-top:8px"><button class="btn ghost small" type="button" data-a="extend" data-v="' + ext + '">להאריך עד ' + monthName(addMonths(ext)) + '</button><button class="btn ghost small" type="button" data-a="reduce" data-v="' + red + '">להקטין ל-' + fmt(red) + '</button></div></div>';
+    }
+  }
+  const types = { save: 'חיסכון למטרה', cap: 'תקרה לקטגוריה', overdraft: 'יציאה ממינוס' };
+  return '<div class="card" style="background:var(--soft)"><h3>הטופס שמילאתי</h3><div class="grid2">' +
+    '<div class="field"><label for="d-type">סוג</label><select id="d-type" data-f="type">' + Object.entries(types).map(([k, v]) => '<option value="' + k + '"' + (d.type === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label for="d-name">שם</label><input id="d-name" data-f="name" value="' + esc(d.name) + '"></div>' +
+    '<div class="field"><label for="d-amt">סכום (₪)</label><input id="d-amt" type="number" data-f="amount" value="' + d.amount + '"></div>' +
+    (d.type === 'cap' ? '<div class="field"><label for="d-cat">קטגוריה</label><select id="d-cat" data-f="cat">' + CAT.map(c => '<option' + (d.cat === c ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></div>' : '<div class="field"><label for="d-due">תאריך יעד</label><input id="d-due" type="month" data-f="due" value="' + (d.due || '') + '"></div>') +
+    '</div>' + feas + '<div class="row"><button class="btn" type="button" data-a="addGoal">אישור</button><button class="btn ghost" type="button" data-a="cancelDraft">ביטול</button></div></div>';
+}
+const addMonths = n => { const t = 2026 * 12 + 9 + n; return Math.floor(t / 12) + '-' + String((t % 12) + 1).padStart(2, '0'); };
+function parseGoal(text) {
+  const t = text.trim(); if (!t) return { ask: 'כתבי משפט קצר על מה שאת רוצה להשיג.' };
+  const type = /מינוס|הלוואה/.test(t) ? 'overdraft' : /תקרה|עד\s*[\d,]+\s*(₪|שקל)?\s*בחודש|לא יותר מ/.test(t) ? 'cap' : 'save';
+  const am = t.match(/(\d[\d,]*)(\s*אלף)?/); let amount = am ? Number(am[1].replace(/,/g, '')) * (am[2] ? 1000 : 1) : 0;
+  const months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  let mi = months.findIndex(m => t.includes(m)) + 1; if (!mi) { if (/קיץ/.test(t)) mi = 7; else if (/חורף/.test(t)) mi = 1; }
+  let due = mi ? (mi > 10 ? '2026' : '2027') + '-' + String(mi).padStart(2, '0') : (/שנה הבאה/.test(t) ? '2027-10' : '');
+  if (type === 'cap') {
+    const cat = /משלוח|מסעד/.test(t) ? 'משלוחים ומסעדות' : /סופר/.test(t) ? 'סופר' : /קניות/.test(t) ? 'קניות' : '';
+    if (!cat) return { ask: 'באיזו קטגוריה להגביל? למשל משלוחים, סופר או קניות.' };
+    if (!amount) return { ask: 'מה התקרה החודשית, בשקלים?' };
+    return { draft: { type, cat, name: cat, amount } };
+  }
+  if (!amount) return { ask: 'כמה בערך תרצי לחסוך? לא הצלחתי להבין סכום מהמשפט.' };
+  if (!due) return { ask: 'עד מתי תרצי להשיג את זה? למשל "עד מרץ" או "בקיץ".' };
+  let name = type === 'overdraft' ? 'יציאה ממינוס' : /ליפן/.test(t) ? 'טיול ליפן' : /לטוס ל(\S+)/.test(t) ? 'טיול ל' + t.match(/לטוס ל(\S+)/)[1].replace(/[,.]/g, '') : /רכב/.test(t) ? 'רכב' : /דירה/.test(t) ? 'הון עצמי לדירה' : 'מטרת חיסכון';
+  return { draft: { type, name, amount, due, saved: 0 } };
+}
+
+function allocShares() { return S.alloc; }
+function renderAlloc() {
+  const el = $('#alloc'); if (!el) return;
+  const a = S.alloc, tot = a.emergency + a.goals + a.long, ok = tot === 100;
+  const target = S.emMonths * avgExp, left = Math.max(0, target - S.emSaved), m1 = avgSav * a.emergency / 100;
+  const emTxt = left <= 0 ? 'קרן החירום כבר מלאה.' : m1 > 0 ? 'קרן החירום (' + N(target) + ') תושלם בעוד כ-' + Math.ceil(left / m1) + ' חודשים (' + N(m1) + ' בחודש).' : 'בלי הפרשה לקרן החירום היא לא תתמלא.';
+  el.innerHTML = '<div class="field" style="max-width:320px"><label for="em">גודל קרן חירום</label><select id="em">' + [3, 4, 5, 6].map(m => '<option value="' + m + '"' + (S.emMonths === m ? ' selected' : '') + '>' + m + ' חודשי הוצאות</option>').join('') + '</select></div>' +
+    '<div class="alloc" style="margin-top:10px">' + [['emergency', 'קרן חירום'], ['goals', 'המטרות שלי'], ['long', 'חיסכון לטווח ארוך']].map(([k, l]) => '<div class="field"><label for="al-' + k + '">' + l + ' (%)</label><input id="al-' + k + '" data-al="' + k + '" type="number" min="0" max="100" value="' + a[k] + '"></div>').join('') + '</div>' +
+    (ok ? '<div class="box-note" style="margin-top:10px"><p>' + emTxt + '</p><p>למטרות שלך: ' + N(avgSav * a.goals / 100) + ' בחודש. לחיסכון לטווח ארוך: ' + N(avgSav * a.long / 100) + ' בחודש.</p></div>' :
+      '<div class="box-note" style="margin-top:10px;border:1px solid var(--warn)">הסכום הוא ' + tot + '%. כדי לשמור צריך בדיוק 100%' + (tot < 100 ? ' (נשארו ' + (100 - tot) + '%)' : ' (יש ' + (tot - 100) + '% יותר מדי)') + '.</div>') +
+    '<p class="note" style="margin-top:8px">בלי המלצה על מוצר או גוף מסוים: זו חלוקה בלבד.</p>';
+}
+
+function recsView() {
+  const list = suggestions();
+  return '<div class="card"><h2>המלצות</h2><p class="note">ממוינות לפי החיסכון בשקלים. בהשוואה לממוצע האישי שלך בחודשים הסגורים. בכל חודש מוצגות במסך הבית עד שלוש.</p><div class="list">' +
+    list.map((s, i) => '<div class="sug' + (s.k === 'idle' ? '' : ' alert') + '"><div class="row"><b>' + esc(s.title) + '</b>' + (s.save ? '<span class="save">עד ' + N(s.save) + ' בחודש</span>' : '') + '</div><span>' + esc(s.body) + '</span>' + (s.k === 'idle' ? '' : '<div><button class="btn ghost small" type="button" data-a="recGoal" data-v="' + i + '">קבעי כיעד</button></div>') + '</div>').join('') + '</div></div>';
+}
+
+function historyView() {
+  const rows = HIST.map(h => [h.m, h.inc, h.exp, h.sav]);
+  if (S.closed) rows.push(['אוקטובר', octInc(), octExp(), octSav()]);
+  const catsOf = m => m === 'אוקטובר' ? CAT.map(c => octCats()[c]) : HIST.find(h => h.m === m).cats;
+  const names = rows.map(r => r[0]);
+  const A = names.includes(S.cmpA) ? S.cmpA : names[names.length - 1], B = names.includes(S.cmpB) ? S.cmpB : names[0];
+  const ca = catsOf(A), cb = catsOf(B);
+  const sel = (id, v) => '<select id="' + id + '">' + names.map(n => '<option' + (n === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
+  return '<div class="card"><h2>היסטוריה ומגמות</h2><p class="note">רק חודשים סגורים נכנסים להיסטוריה.' + (S.closed ? '' : ' אוקטובר ייכנס אחרי שתסגרי אותו.') + '</p><div class="tbl"><table><thead><tr><th>חודש</th><th class="n">הכנסות</th><th class="n">הוצאות</th><th class="n">חיסכון</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + r[0] + '</td><td class="n">' + N(r[1]) + '</td><td class="n">' + N(r[2]) + '</td><td class="n" style="color:' + (r[3] < 0 ? 'var(--warn)' : 'var(--accent)') + '">' + N(r[3]) + '</td></tr>').join('') + '</tbody></table></div></div>' +
+    '<div class="card"><h3>השוואה בין חודשים</h3><div class="row"><div class="field"><label for="cmpA">חודש</label>' + sel('cmpA', A) + '</div><div class="field"><label for="cmpB">לעומת</label>' + sel('cmpB', B) + '</div></div>' +
+    '<div class="tbl"><table><thead><tr><th>קטגוריה</th><th class="n">' + A + '</th><th class="n">' + B + '</th><th class="n">הפרש</th></tr></thead><tbody>' + CAT.map((c, i) => { const d = ca[i] - cb[i]; return '<tr><td>' + c + '</td><td class="n">' + N(ca[i]) + '</td><td class="n">' + N(cb[i]) + '</td><td class="n" style="color:' + (d > 0 ? 'var(--warn)' : d < 0 ? 'var(--accent)' : 'inherit') + '">' + (d > 0 ? '+' : '') + (d === 0 ? '0' : N(d)) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+}
+
+/* ---------- צ'אט: ה-AI מבקש כלי, הקוד מריץ ---------- */
+const TOOLS = {
+  totalByCategory(cat, fromIdx) {
+    const past = sum(HIST.slice(fromIdx).map(h => h.cats[CAT.indexOf(cat)])), cur = octCats()[cat];
+    return { past, cur, total: past + cur };
+  },
+  monthSummary() { return { inc: octInc(), exp: octExp(), sav: octSav() }; }
+};
+function chatAnswer(q) {
+  const t = q.trim();
+  if (/דלק|תחבורה|חניה/.test(t)) {
+    const r = TOOLS.totalByCategory('דלק ותחבורה', 1);
+    return { tool: 'totalByCategory · דלק ותחבורה · יוני עד אוקטובר · תוצאה: ' + fmt(r.total), text: 'מאז יוני הוצאת ' + fmt(r.total) + ' על דלק ותחבורה: ' + fmt(r.past) + ' בארבעת החודשים הסגורים, ועוד ' + fmt(r.cur) + ' באוקטובר' + (isFull() ? '.' : ' (עד עכשיו).') };
+  }
+  if (/משלוח|מסעד|אוכל בחוץ/.test(t)) {
+    const c = 'משלוחים ומסעדות', v = octCats()[c], a = avgCat(c);
+    return { tool: 'totalByCategory · ' + c + ' · אוקטובר · תוצאה: ' + fmt(v) + ', ממוצע: ' + fmt(a), text: 'באוקטובר הוצאת ' + fmt(v) + ' על משלוחים ומסעדות. הממוצע שלך הוא ' + fmt(a) + ', כלומר ' + (v > a ? Math.round((v / a - 1) * 100) + '% מעליו.' : 'את מתחת לממוצע.') };
+  }
+  if (/סופר|מכולת/.test(t)) { const v = octCats()['סופר']; return { tool: 'totalByCategory · סופר · אוקטובר · תוצאה: ' + fmt(v), text: 'באוקטובר הוצאת ' + fmt(v) + ' על סופר. הממוצע שלך: ' + fmt(avgCat('סופר')) + '.' }; }
+  if (/קניות|בגדים/.test(t)) { const v = octCats()['קניות']; return { tool: 'totalByCategory · קניות · אוקטובר · תוצאה: ' + fmt(v), text: 'באוקטובר הוצאת ' + fmt(v) + ' על קניות. הממוצע שלך: ' + fmt(avgCat('קניות')) + '.' }; }
+  if (/מנוי/.test(t)) { const s = TX.filter(x => x.sub && (isFull() || x.batch === 1)); return { tool: 'listTransactions · מנויים · תוצאה: ' + s.length + ' חיובים', text: 'יש ' + s.length + ' מנויים פעילים בסך ' + fmt(sum(s.map(x => x.amt))) + ' בחודש. נראה ש' + s.filter(x => x.unused).map(x => x.desc).join(' ו') + ' לא בשימוש.' }; }
+  if (/חסכ|נשאר|הכנס|הוצא|חודש/.test(t)) { const r = TOOLS.monthSummary(); return { tool: 'monthSummary · אוקטובר · תוצאה: הכנסות ' + fmt(r.inc) + ', הוצאות ' + fmt(r.exp) + ', חיסכון ' + fmt(r.sav), text: 'באוקטובר' + (isFull() ? '' : ' (עד עכשיו)') + ' הכנסת ' + fmt(r.inc) + ', הוצאת ' + fmt(r.exp) + (r.sav >= 0 ? ' וחסכת ' + fmt(r.sav) + '.' : ' ויצאת ב-' + fmt(-r.sav) + ' יותר ממה שהכנסת.') }; }
+  if (/תלוש|נקודות|מס/.test(t)) return { tool: 'payslipChecks · מאיה · תוצאה: ' + (isFull() ? '1 פער' : 'אין תלוש'), text: isFull() ? 'בתלוש של מאיה יש פער אחד: חסרה חצי נקודת זיכוי, כ-₪120 בחודש. ייתכן שצריך לעדכן טופס 101. כל השאר תקין.' : 'עדיין לא הועלה תלוש, ולכן אין בדיקה.' };
+  if (/מטרה|יעד/.test(t)) return { tool: 'goalProgress · תוצאה: ' + S.goals.length + ' מטרות', text: 'יש לך ' + S.goals.length + ' מטרות: ' + S.goals.map(g => g.name).join(', ') + '. הפירוט במסך המטרות.' };
+  return { tool: '', text: 'אין לי מידע שמאפשר לענות על זה מהנתונים שלך. אני יכולה לעזור עם הוצאות לפי קטגוריה, סיכום החודש, מנויים, התלוש והמטרות.' };
+}
+function chatAdd(cls, text) { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e6; }
+function chatAsk(q) {
+  if (!q.trim()) return;
+  chatAdd('u', q); const a = chatAnswer(q);
+  setTimeout(() => { if (a.tool) chatAdd('tool', 'כלי שהקוד הריץ: ' + a.tool); setTimeout(() => chatAdd('a', a.text), 350); }, 350);
+}
+function chatInit() {
+  chatAdd('a', 'שלום ' + S.profile.name + '! אפשר לשאול אותי על ההוצאות והמטרות שלך. כל מספר בתשובה מגיע מהקוד, ואני רק מנסחת.');
+  $('#chat-chips').innerHTML = ['כמה הוצאתי על דלק מאז הקיץ?', 'כמה יצא על משלוחים?', 'איזה מנויים יש לי?', 'מה מצב התלוש?', 'מה דעתך על הבורסה?'].map(q => '<button type="button" class="chip" data-a="chatChip" data-v="' + q + '">' + q + '</button>').join('');
+}
+
+/* ---------- אירועים ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'chatChip') { chatAsk(v); return; }
+  if (a === 'nav') { S.screen = v; }
+  else if (a === 'login') { S.screen = S.profile.done ? 'home' : 'onboard'; if (S.profile.done) chatReady(); }
+  else if (a === 'finishOnboard') {
+    const k = $('#ob-kids').value;
+    Object.assign(S.profile, { done: true, name: $('#ob-name').value.trim() || 'מאיה', status: $('#ob-status').value, kids: k === '4+' ? 4 : Number(k) });
+    S.screen = 'home'; chatReady();
+  }
+  else if (a === 'loadDocs') S.up = 'ready';
+  else if (a === 'startAnalysis') {
+    if (!S.profile.extra && $('#ex-degree')) S.profile.extra = { degree: $('#ex-degree').value, degYear: $('#ex-degyear').value, city: $('#ex-city').value.trim() || 'לא צוין', service: $('#ex-service').value, serviceYear: $('#ex-servyear').value };
+    S.pwd = ($('#pdfpw') || {}).value || ''; S.leak = !!($('#leak') || {}).checked; runAnalysis(); return; }
+  else if (a === 'retryClean') { S.leak = false; runAnalysis(); return; }
+  else if (a === 'toggleAll') S.showAll = !S.showAll;
+  else if (a === 'confirmVerify') { S.verified = true; S.screen = 'home'; }
+  else if (a === 'closeMonth') {
+    if (!isFull()) { $('#close-msg').innerHTML = '<div class="box-note" style="border:1px solid var(--warn)"><b>חסרים מסמכים:</b> דף עו"ש מלא ותלוש. אפשר לסגור בכל זאת, והחודש יסומן "חלקי" בהיסטוריה.<div class="row" style="margin-top:8px"><button class="btn warn small" type="button" data-a="closeAnyway">לסגור בכל זאת</button></div></div>'; return; }
+    S.closed = true;
+  }
+  else if (a === 'closeAnyway') S.closed = true;
+  else if (a === 'reopen') S.closed = false;
+  else if (a === 'person') S.person = v;
+  else if (a === 'restart') { S = initial(); S.screen = 'login'; $('#msgs').innerHTML = ''; $('#chat').hidden = true; }
+  else if (a === 'chipGoal') { S.goalText = v; S.draft = null; S.clarify = ''; }
+  else if (a === 'parseGoal') { S.goalText = ($('#gtext') || {}).value || ''; const r = parseGoal(S.goalText); S.clarify = r.ask || ''; S.draft = r.draft || null; }
+  else if (a === 'extend') { S.draft.due = addMonths(Number(v)); }
+  else if (a === 'reduce') { S.draft.amount = Number(v); }
+  else if (a === 'cancelDraft') S.draft = null;
+  else if (a === 'addGoal') { const d = S.draft; d.id = S.nextGoal++; S.goals.push(d); S.draft = null; S.goalText = ''; }
+  else if (a === 'recGoal') {
+    const s = suggestions()[Number(v)];
+    S.goals.push(s.k === 'cat' ? { id: S.nextGoal++, type: 'cap', name: s.cat, cat: s.cat, amount: s.cap } : { id: S.nextGoal++, type: 'task', name: s.k === 'subs' ? 'לבטל את המנויים שלא בשימוש' : 'לבדוק מסלול עמלות מול הבנק' });
+    S.screen = 'goals';
+  }
+  render();
+  window.scrollTo({ top: 0 });
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.ov) { S.overrides[t.dataset.ov] = t.value; return; }
+  if (t.dataset.f && S.draft) { const f = t.dataset.f; S.draft[f] = f === 'amount' ? Number(t.value) : t.value; if (f === 'type') { if (t.value === 'cap') S.draft.cat = S.draft.cat || 'משלוחים ומסעדות'; else S.draft.due = S.draft.due || '2027-01'; } render(); return; }
+  if (t.id === 'em') { S.emMonths = Number(t.value); renderAlloc(); return; }
+  if (t.id === 'cmpA') { S.cmpA = t.value; render(); return; }
+  if (t.id === 'cmpB') { S.cmpB = t.value; render(); return; }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.al) { S.alloc[t.dataset.al] = Math.max(0, Number(t.value) || 0); const act = t.id; renderAlloc(); const el = document.getElementById(act); if (el) el.focus(); }
+});
+function chatReady() { if (!$('#msgs').children.length) chatInit(); }
+$('#fab').addEventListener('click', () => { const c = $('#chat'); c.hidden = !c.hidden; $('#fab').setAttribute('aria-expanded', String(!c.hidden)); if (!c.hidden) { chatReady(); $('#chat-input').focus(); } });
+$('#chat-close').addEventListener('click', () => { $('#chat').hidden = true; $('#fab').setAttribute('aria-expanded', 'false'); $('#fab').focus(); });
+$('#chat-form').addEventListener('submit', e => { e.preventDefault(); const i = $('#chat-input'); chatAsk(i.value); i.value = ''; });
+render();
+
+</script>
+</body>
+</html>
