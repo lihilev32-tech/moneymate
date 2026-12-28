@@ -76,6 +76,59 @@ function chatAnswer(q) {
   return { tool: '', text: 'אין לי מידע שמאפשר לענות על זה מהנתונים שלך. אני יכולה לעזור עם הוצאות לפי קטגוריה, סיכום החודש, מנויים, התלוש והמטרות.' };
 
 }
+/* ---------- Claude: ה-AI בוחר כלי ומנסח, כל מספר מחושב בקוד ---------- */
+const MODEL = 'claude-haiku-5-5';
+const SYSTEM = 'את עוזרת פיננסית בשם MoneyMate. את עונה בעברית, בפנייה בלשון נקבה, בקצרה ובטון חם. ' +
+  'כל מספר בתשובה חייב לבוא מתוצאה של כלי שהרצת. לעולם אל תחשבי, תנחשי או תמציאי מספרים. ' +
+  'אם אי אפשר לענות מהכלים, אמרי זאת ואמרי במה את כן יכולה לעזור. אל תיתני ייעוץ השקעות. ' +
+  'אל תבקשי ואל תחזרי על שם, תעודת זהות, מספר חשבון או כרטיס.';
+const TOOL_DEFS = [
+  { name: 'totalByCategory', description: 'סך ההוצאות בקטגוריה: באוקטובר בלבד, או מיוני עד אוקטובר.',
+    input_schema: { type: 'object', properties: { category: { type: 'string', enum: CAT }, period: { type: 'string', enum: ['october', 'since_june'] } }, required: ['category', 'period'] } },
+  { name: 'monthSummary', description: 'הכנסות, הוצאות וחיסכון באוקטובר.', input_schema: { type: 'object', properties: {} } },
+  { name: 'listSubscriptions', description: 'רשימת המנויים הפעילים וסכומם.', input_schema: { type: 'object', properties: {} } },
+  { name: 'payslipChecks', description: 'תוצאת בדיקת תלוש המשכורת של מאיה.', input_schema: { type: 'object', properties: {} } },
+  { name: 'goalProgress', description: 'שמות המטרות של המשתמשת.', input_schema: { type: 'object', properties: {} } }
+];
+function runTool(name, a) {
+  if (name === 'totalByCategory') {
+    if (!CAT.includes(a.category)) return { error: 'unknown category' };
+    if (a.period === 'since_june') { const r = TOOLS.totalByCategory(a.category, 1); return { period: 'מיוני עד אוקטובר', total: fmt(r.total), closedMonths: fmt(r.past), october: fmt(r.cur) }; }
+    return { period: 'אוקטובר', total: fmt(octCats()[a.category]), monthlyAverage: fmt(avgCat(a.category)) };
+  }
+  if (name === 'monthSummary') { const r = TOOLS.monthSummary(); return { income: fmt(r.inc), expenses: fmt(r.exp), savings: fmt(r.sav), partial: !isFull() }; }
+  if (name === 'listSubscriptions') { const s = TX.filter(x => x.sub && (isFull() || x.batch === 1)); return { count: s.length, total: fmt(sum(s.map(x => x.amt))), likelyUnused: s.filter(x => x.unused).map(x => x.desc) }; }
+  if (name === 'payslipChecks') return isFull() ? { gaps: 1, detail: 'חסרה חצי נקודת זיכוי, כ-120 שקל בחודש. ייתכן שצריך לעדכן טופס 101. שאר הבדיקות תקינות.' } : { gaps: null, detail: 'עדיין לא הועלה תלוש.' };
+  if (name === 'goalProgress') return { count: S.goals.length, names: S.goals.map(g => g.name) };
+  return { error: 'unknown tool' };
+}
+/* לפני כל שליחה ל-AI: אם נשאר מזהה (ת"ז, כרטיס, חשבון) לא שולחים */
+const HAS_ID = /\d[\d\s-]{6,}\d/;
+async function askClaude(q, key) {
+  const messages = [{ role: 'user', content: q }];
+  const used = [];
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: MODEL, max_tokens: 400, system: SYSTEM, tools: TOOL_DEFS, messages }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!r.ok) throw new Error('claude ' + r.status);
+    const d = await r.json();
+    messages.push({ role: 'assistant', content: d.content });
+    const calls = d.content.filter(b => b.type === 'tool_use');
+    if (!calls.length) {
+      const text = d.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+      if (!text) throw new Error('empty');
+      return { tool: used.join(' | '), text };
+    }
+    const results = calls.map(c => { const out = runTool(c.name, c.input || {}); used.push(c.name + ' · ' + JSON.stringify(c.input || {}) + ' · תוצאה: ' + JSON.stringify(out)); return { type: 'tool_result', tool_use_id: c.id, content: JSON.stringify(out) }; });
+    messages.push({ role: 'user', content: results });
+  }
+  throw new Error('too many steps');
+}
+
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
   let body;
@@ -89,6 +142,9 @@ export default async (req) => {
     overrides: {},
     goals: Array.isArray(ctx.goals) ? ctx.goals.slice(0, 20).map(n => ({ name: String(n).slice(0, 60) })) : []
   };
+  if (HAS_ID.test(q)) return Response.json({ tool: '', text: 'בשאלה מופיע מספר שנראה כמו פרט מזהה (ת"ז, כרטיס או חשבון). מטעמי פרטיות לא שולחים אותו הלאה. אפשר לנסח את השאלה בלי המספר.' });
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (key) { try { return Response.json(await askClaude(q, key)); } catch (e) { console.error('claude failed:', e.message); } }
   return Response.json(chatAnswer(q));
 };
 
