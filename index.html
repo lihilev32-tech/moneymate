@@ -590,8 +590,19 @@ function chatAnswer(q) {
 function chatAdd(cls, text) { const d = document.createElement('div'); d.className = 'm ' + cls; d.textContent = text; $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e6; }
 function chatAsk(q) {
   if (!q.trim()) return;
-  chatAdd('u', q); const a = chatAnswer(q);
-  setTimeout(() => { if (a.tool) chatAdd('tool', 'כלי שהקוד הריץ: ' + a.tool); setTimeout(() => chatAdd('a', a.text), 350); }, 350);
+  chatAdd('u', q);
+  chatRemote(q).catch(() => chatAnswer(q)).then(a => {
+    setTimeout(() => { if (a.tool) chatAdd('tool', 'כלי שהקוד הריץ: ' + a.tool); setTimeout(() => chatAdd('a', a.text), 350); }, 350);
+  });
+}
+/* שאלה לפונקציית השרת; אם אין שרת (למשל פתיחה מקומית) חוזרים ללוגיקה המקומית */
+async function chatRemote(q) {
+  const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q, ctx: { full: isFull(), goals: S.goals.map(g => g.name) } }) });
+  if (!r.ok) throw new Error('chat ' + r.status);
+  const a = await r.json();
+  if (typeof a.text !== 'string') throw new Error('bad reply');
+  return a;
 }
 function chatInit() {
   chatAdd('a', 'שלום ' + S.profile.name + '! אפשר לשאול אותי על ההוצאות והמטרות שלך. כל מספר בתשובה מגיע מהקוד, ואני רק מנסחת.');
